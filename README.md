@@ -1,5 +1,7 @@
 # Amazon Connect email OTP for voice callers
 
+[![CI](https://github.com/SarojKumarJena/amazon-connect-email-otp/actions/workflows/ci.yml/badge.svg)](https://github.com/SarojKumarJena/amazon-connect-email-otp/actions/workflows/ci.yml)
+
 Verify inbound callers with a one-time code sent to the email on their Amazon Connect Customer Profile. Built only on AWS services: no Twilio or other third-party OTP provider.
 
 ```
@@ -98,7 +100,7 @@ pip install -r requirements-dev.txt
 pytest -q tests
 ```
 
-There are 18 tests. They cover the happy path, single use, lockout, malformed input, expiry and reissue, resend limits, the hourly rate window and its reset, cross-call replay, parallel guessing, parallel correct entries, key rotation mid-call, the profile edge cases and SES failure.
+There are 19 tests. They cover the happy path, single use, lockout, malformed input, expiry and reissue, resend limits, the hourly rate window and its reset, cross-call replay, parallel guessing, parallel correct entries, key rotation mid-call, the profile edge cases (including auto-created duplicate profiles) and SES failure.
 
 ## Lambda contracts
 
@@ -130,6 +132,7 @@ The functions never return the code to Connect. They can be reused for chat by p
 | Symptom | Cause |
 |---|---|
 | `NOT_FOUND` for a number that exists | The profile phone number isn't in E.164 format |
+| `MULTIPLE_FOUND` | Two or more profiles with this phone number have an email; merge or delete the extra profiles |
 | `ERROR`, with `AccessDeniedException` in the logs | Wrong `ProfilesKmsKeyArn`, or the key policy doesn't delegate to IAM |
 | `ERROR`, with `MessageRejected` | `FromAddress` isn't on a verified SES identity, or SES is still in sandbox |
 | Email lands in spam | You're sending from a free-mail address; use a domain you control |

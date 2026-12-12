@@ -11,7 +11,10 @@ os.environ.update(AWS_DEFAULT_REGION="us-west-2", AWS_ACCESS_KEY_ID="x", AWS_SEC
                   PROFILES_DOMAIN="dom", BRAND_NAME="Acme Support")
 
 PROFILES = {"+15550100000": [{"ProfileId": "p1", "FirstName": "Alex", "EmailAddress": "s@example.com"}],
-            "+19990000000": [{"ProfileId": "a"}, {"ProfileId": "b"}],
+            "+19990000000": [{"ProfileId": "a", "EmailAddress": "a@example.com"},
+                             {"ProfileId": "b", "PersonalEmailAddress": "b@example.com"}],
+            "+17770000000": [{"ProfileId": "auto-created"},
+                             {"ProfileId": "real", "FirstName": "Sam", "BusinessEmailAddress": "r@example.com"}],
             "+18880000000": [{"ProfileId": "p3", "FirstName": "NoMail"}]}
 
 
@@ -162,3 +165,8 @@ def test_bad_requests(env):
     assert verify_otp.lambda_handler({}, None)["status"] == "BAD_REQUEST"
     assert env.gen("c1", "")["status"] == "BAD_REQUEST"
     assert env.ver("never-issued", "123456")["status"] == "NOT_FOUND"
+
+def test_duplicate_profile_without_email_is_ignored(env):
+    r = env.gen("c1", "+17770000000")
+    assert r["status"] == "SENT" and r["profileId"] == "real"
+    assert env.ver("c1", env.code())["status"] == "VALID"

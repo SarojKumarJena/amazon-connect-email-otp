@@ -19,14 +19,25 @@ def mask(email):
     return f"{user[:2]}***@{domain}"
 
 
+def email_of(profile):
+    return (profile.get("EmailAddress") or profile.get("PersonalEmailAddress")
+            or profile.get("BusinessEmailAddress") or "").strip()
+
+
 def lookup_by_phone(phone):
+    """Find the caller's profile. Connect can auto-create extra, empty profiles for a
+    caller, so when several match we use the single one that has an email address.
+    Two or more with an email is genuinely ambiguous and is refused."""
     items = client("customer-profiles").search_profiles(
         DomainName=DOMAIN, KeyName="_phone", Values=[phone]).get("Items", [])
     if not items:
         return "NOT_FOUND", None
-    if len(items) > 1:
+    with_email = [i for i in items if "@" in email_of(i)]
+    if len(with_email) == 1:
+        return "FOUND", with_email[0]
+    if len(with_email) > 1:
         return "MULTIPLE_FOUND", None
-    return "FOUND", items[0]
+    return "NO_EMAIL", items[0]
 
 
 def reserve(contact_id, profile_id, h, key_version, t):
@@ -89,8 +100,7 @@ def lambda_handler(event, _ctx):
                 audit(st, contact_id)
                 return {"status": st}
             profile_id = prof["ProfileId"]
-            email = (prof.get("EmailAddress") or prof.get("PersonalEmailAddress")
-                     or prof.get("BusinessEmailAddress") or "").strip()
+            email = email_of(prof)
             first = first or prof.get("FirstName", "")
             if "@" not in email:
                 audit("NO_EMAIL", contact_id, profileId=profile_id)
