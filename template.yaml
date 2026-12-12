@@ -1,0 +1,739 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Email OTP verification for Amazon Connect voice calls (DynamoDB + SES + Lambda)
+
+Parameters:
+  ConnectInstanceArn:
+    Type: String
+    Description: arn:aws:connect:<region>:<account>:instance/<id>
+  FromAddress:
+    Type: String
+    Description: Sender on an SES-verified domain, e.g. otp@yourdomain.com
+  BrandName:
+    Type: String
+    Default: Customer Support
+    Description: Name spoken in the greeting and used in the email
+  ContactFlowName:
+    Type: String
+    Default: OTP-Voice-Auth
+  OtpTtlSeconds:
+    Type: Number
+    Default: 300
+  ProfilesDomainName:
+    Type: String
+    Description: Customer Profiles domain attached to the Connect instance
+  ProfilesKmsKeyArn:
+    Type: String
+    Description: KMS key ARN of the Customer Profiles domain (aws customer-profiles get-domain --query DefaultEncryptionKey)
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    Timeout: 6          # Connect waits max 8s for a Lambda
+    MemorySize: 256
+    CodeUri: src/
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref OtpTable
+        HMAC_SECRET_ARN: !Ref OtpHmacSecret
+        OTP_TTL_SECONDS: !Ref OtpTtlSeconds
+        MAX_ATTEMPTS: "3"
+        MAX_RESENDS: "2"
+        MAX_OTP_PER_HOUR: "5"
+
+Resources:
+  OtpTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: pk, AttributeType: S}]
+      KeySchema: [{AttributeName: pk, KeyType: HASH}]
+      TimeToLiveSpecification: {AttributeName: expiresAt, Enabled: true}
+      SSESpecification: {SSEEnabled: true}
+      PointInTimeRecoverySpecification: {PointInTimeRecoveryEnabled: true}
+
+  OtpHmacSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: HMAC key for hashing OTPs
+      GenerateSecretString:
+        PasswordLength: 64
+        ExcludePunctuation: true
+
+  GenerateOtpFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: generate_otp.lambda_handler
+      Environment:
+        Variables:
+          FROM_ADDRESS: !Ref FromAddress
+          BRAND_NAME: !Ref BrandName
+          PROFILES_DOMAIN: !Ref ProfilesDomainName
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:UpdateItem]
+              Resource: !GetAtt OtpTable.Arn
+            - Effect: Allow
+              Action: [secretsmanager:GetSecretValue]
+              Resource: !Ref OtpHmacSecret
+            - Effect: Allow
+              Action: [ses:SendEmail]
+              Resource: "*"
+              Condition:
+                StringEquals: {"ses:FromAddress": !Ref FromAddress}
+            - Effect: Allow
+              Action: [profile:SearchProfiles]
+              Resource: !Sub "arn:aws:profile:${AWS::Region}:${AWS::AccountId}:domains/${ProfilesDomainName}"
+            - Effect: Allow
+              Action: [kms:Decrypt, kms:GenerateDataKey]
+              Resource: !Ref ProfilesKmsKeyArn
+
+  VerifyOtpFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: verify_otp.lambda_handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:UpdateItem, dynamodb:GetItem]
+              Resource: !GetAtt OtpTable.Arn
+            - Effect: Allow
+              Action: [secretsmanager:GetSecretValue]
+              Resource: !Ref OtpHmacSecret
+
+  GenerateOtpConnectPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref GenerateOtpFunction
+      Action: lambda:InvokeFunction
+      Principal: connect.amazonaws.com
+      SourceArn: !Ref ConnectInstanceArn
+      SourceAccount: !Ref AWS::AccountId
+
+  VerifyOtpConnectPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref VerifyOtpFunction
+      Action: lambda:InvokeFunction
+      Principal: connect.amazonaws.com
+      SourceArn: !Ref ConnectInstanceArn
+      SourceAccount: !Ref AWS::AccountId
+
+  # Makes the functions selectable in the Connect flow designer
+  GenerateOtpAssociation:
+    Type: AWS::Connect::IntegrationAssociation
+    Properties:
+      InstanceId: !Ref ConnectInstanceArn
+      IntegrationType: LAMBDA_FUNCTION
+      IntegrationArn: !GetAtt GenerateOtpFunction.Arn
+
+  VerifyOtpAssociation:
+    Type: AWS::Connect::IntegrationAssociation
+    Properties:
+      InstanceId: !Ref ConnectInstanceArn
+      IntegrationType: LAMBDA_FUNCTION
+      IntegrationArn: !GetAtt VerifyOtpFunction.Arn
+
+  OtpContactFlow:
+    Type: AWS::Connect::ContactFlow
+    DependsOn: [GenerateOtpAssociation, VerifyOtpAssociation]
+    Properties:
+      InstanceArn: !Ref ConnectInstanceArn
+      Name: !Ref ContactFlowName
+      Type: CONTACT_FLOW
+      Description: Email OTP verification for voice callers (connect-email-otp)
+      Content: !Sub |
+        {
+          "Version": "2019-10-30",
+          "StartAction": "logOn",
+          "Metadata": {
+            "entryPointPosition": {
+              "x": 20,
+              "y": 20
+            },
+            "ActionMetadata": {
+              "logOn": {
+                "position": {
+                  "x": 40,
+                  "y": 40
+                }
+              },
+              "welcome": {
+                "position": {
+                  "x": 300,
+                  "y": 40
+                }
+              },
+              "logOff": {
+                "position": {
+                  "x": 560,
+                  "y": 40
+                }
+              },
+              "genOtp": {
+                "position": {
+                  "x": 820,
+                  "y": 40
+                }
+              },
+              "chkSent": {
+                "position": {
+                  "x": 1080,
+                  "y": 40
+                }
+              },
+              "saySent": {
+                "position": {
+                  "x": 1340,
+                  "y": 40
+                }
+              },
+              "getCode": {
+                "position": {
+                  "x": 40,
+                  "y": 260
+                }
+              },
+              "timeout": {
+                "position": {
+                  "x": 300,
+                  "y": 260
+                }
+              },
+              "verOtp": {
+                "position": {
+                  "x": 560,
+                  "y": 260
+                }
+              },
+              "chkValid": {
+                "position": {
+                  "x": 820,
+                  "y": 260
+                }
+              },
+              "sayInvalid": {
+                "position": {
+                  "x": 1080,
+                  "y": 260
+                }
+              },
+              "sayExpired": {
+                "position": {
+                  "x": 1340,
+                  "y": 260
+                }
+              },
+              "setAuth": {
+                "position": {
+                  "x": 40,
+                  "y": 480
+                }
+              },
+              "logOn2": {
+                "position": {
+                  "x": 300,
+                  "y": 480
+                }
+              },
+              "sayOk": {
+                "position": {
+                  "x": 560,
+                  "y": 480
+                }
+              },
+              "setUnauth": {
+                "position": {
+                  "x": 820,
+                  "y": 480
+                }
+              },
+              "logOn3": {
+                "position": {
+                  "x": 1080,
+                  "y": 480
+                }
+              },
+              "locked": {
+                "position": {
+                  "x": 1340,
+                  "y": 480
+                }
+              },
+              "notFound": {
+                "position": {
+                  "x": 40,
+                  "y": 700
+                }
+              },
+              "tooMany": {
+                "position": {
+                  "x": 300,
+                  "y": 700
+                }
+              },
+              "sysError": {
+                "position": {
+                  "x": 560,
+                  "y": 700
+                }
+              },
+              "end": {
+                "position": {
+                  "x": 820,
+                  "y": 700
+                }
+              }
+            }
+          },
+          "Actions": [
+            {
+              "Identifier": "logOn",
+              "Type": "UpdateFlowLoggingBehavior",
+              "Parameters": {
+                "FlowLoggingBehavior": "Enabled"
+              },
+              "Transitions": {
+                "NextAction": "welcome"
+              }
+            },
+            {
+              "Identifier": "welcome",
+              "Type": "MessageParticipant",
+              "Parameters": {
+                "Text": "Welcome to ${BrandName}. Please wait while we look up your account."
+              },
+              "Transitions": {
+                "NextAction": "logOff",
+                "Errors": [
+                  {
+                    "NextAction": "logOff",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "logOff",
+              "Type": "UpdateFlowLoggingBehavior",
+              "Parameters": {
+                "FlowLoggingBehavior": "Disabled"
+              },
+              "Transitions": {
+                "NextAction": "genOtp"
+              }
+            },
+            {
+              "Identifier": "genOtp",
+              "Type": "InvokeLambdaFunction",
+              "Parameters": {
+                "LambdaFunctionARN": "${GenerateOtpFunction.Arn}",
+                "InvocationTimeLimitSeconds": "8",
+                "LambdaInvocationAttributes": {
+                  "phone": "$.CustomerEndpoint.Address"
+                },
+                "ResponseValidation": {
+                  "ResponseType": "STRING_MAP"
+                }
+              },
+              "Transitions": {
+                "NextAction": "chkSent",
+                "Errors": [
+                  {
+                    "NextAction": "sysError",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "chkSent",
+              "Type": "Compare",
+              "Parameters": {
+                "ComparisonValue": "$.External.status"
+              },
+              "Transitions": {
+                "NextAction": "sysError",
+                "Conditions": [
+                  {
+                    "NextAction": "saySent",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "SENT"
+                      ]
+                    }
+                  },
+                  {
+                    "NextAction": "notFound",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "NOT_FOUND"
+                      ]
+                    }
+                  },
+                  {
+                    "NextAction": "notFound",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "MULTIPLE_FOUND"
+                      ]
+                    }
+                  },
+                  {
+                    "NextAction": "notFound",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "NO_EMAIL"
+                      ]
+                    }
+                  },
+                  {
+                    "NextAction": "tooMany",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "RATE_LIMITED"
+                      ]
+                    }
+                  },
+                  {
+                    "NextAction": "tooMany",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "RESEND_LIMIT"
+                      ]
+                    }
+                  }
+                ],
+                "Errors": [
+                  {
+                    "NextAction": "sysError",
+                    "ErrorType": "NoMatchingCondition"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "saySent",
+              "Type": "MessageParticipant",
+              "Parameters": {
+                "Text": "Hello $.External.firstName. For your security, we have sent a 6 digit verification code to your registered email address at $.External.emailDomain. The code is valid for $.External.expiresInMinutes minutes."
+              },
+              "Transitions": {
+                "NextAction": "getCode",
+                "Errors": [
+                  {
+                    "NextAction": "getCode",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "getCode",
+              "Type": "GetParticipantInput",
+              "Parameters": {
+                "Text": "Please enter the 6 digit code using your phone keypad.",
+                "StoreInput": "True",
+                "InputTimeLimitSeconds": "60",
+                "InputValidation": {
+                  "CustomValidation": {
+                    "MaximumLength": "6"
+                  }
+                },
+                "DTMFConfiguration": {
+                  "InputTerminationSequence": "#",
+                  "DisableCancelKey": "True"
+                }
+              },
+              "Transitions": {
+                "NextAction": "verOtp",
+                "Errors": [
+                  {
+                    "NextAction": "timeout",
+                    "ErrorType": "InputTimeLimitExceeded"
+                  },
+                  {
+                    "NextAction": "timeout",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "timeout",
+              "Type": "MessageParticipant",
+              "Parameters": {
+                "Text": "We did not receive your code."
+              },
+              "Transitions": {
+                "NextAction": "verOtp",
+                "Errors": [
+                  {
+                    "NextAction": "verOtp",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "verOtp",
+              "Type": "InvokeLambdaFunction",
+              "Parameters": {
+                "LambdaFunctionARN": "${VerifyOtpFunction.Arn}",
+                "InvocationTimeLimitSeconds": "8",
+                "LambdaInvocationAttributes": {
+                  "otp": "$.StoredCustomerInput"
+                },
+                "ResponseValidation": {
+                  "ResponseType": "STRING_MAP"
+                }
+              },
+              "Transitions": {
+                "NextAction": "chkValid",
+                "Errors": [
+                  {
+                    "NextAction": "sysError",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "chkValid",
+              "Type": "Compare",
+              "Parameters": {
+                "ComparisonValue": "$.External.status"
+              },
+              "Transitions": {
+                "NextAction": "locked",
+                "Conditions": [
+                  {
+                    "NextAction": "setAuth",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "VALID"
+                      ]
+                    }
+                  },
+                  {
+                    "NextAction": "sayInvalid",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "INVALID"
+                      ]
+                    }
+                  },
+                  {
+                    "NextAction": "sayExpired",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "EXPIRED"
+                      ]
+                    }
+                  }
+                ],
+                "Errors": [
+                  {
+                    "NextAction": "locked",
+                    "ErrorType": "NoMatchingCondition"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "sayInvalid",
+              "Type": "MessageParticipant",
+              "Parameters": {
+                "Text": "That code did not match. You have $.External.attemptsLeft attempts left."
+              },
+              "Transitions": {
+                "NextAction": "getCode",
+                "Errors": [
+                  {
+                    "NextAction": "getCode",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "sayExpired",
+              "Type": "MessageParticipant",
+              "Parameters": {
+                "Text": "That code has expired. We are sending you a new one."
+              },
+              "Transitions": {
+                "NextAction": "genOtp",
+                "Errors": [
+                  {
+                    "NextAction": "genOtp",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "setAuth",
+              "Type": "UpdateContactAttributes",
+              "Parameters": {
+                "TargetContact": "Current",
+                "Attributes": {
+                  "authenticated": "true",
+                  "authMethod": "EMAIL_OTP",
+                  "profileId": "$.External.profileId"
+                }
+              },
+              "Transitions": {
+                "NextAction": "logOn2",
+                "Errors": [
+                  {
+                    "NextAction": "logOn2",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "logOn2",
+              "Type": "UpdateFlowLoggingBehavior",
+              "Parameters": {
+                "FlowLoggingBehavior": "Enabled"
+              },
+              "Transitions": {
+                "NextAction": "sayOk"
+              }
+            },
+            {
+              "Identifier": "sayOk",
+              "Type": "MessageParticipant",
+              "Parameters": {
+                "Text": "Thank you. You have been successfully verified."
+              },
+              "Transitions": {
+                "NextAction": "end",
+                "Errors": [
+                  {
+                    "NextAction": "end",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "setUnauth",
+              "Type": "UpdateContactAttributes",
+              "Parameters": {
+                "TargetContact": "Current",
+                "Attributes": {
+                  "authenticated": "false"
+                }
+              },
+              "Transitions": {
+                "NextAction": "logOn3",
+                "Errors": [
+                  {
+                    "NextAction": "logOn3",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "logOn3",
+              "Type": "UpdateFlowLoggingBehavior",
+              "Parameters": {
+                "FlowLoggingBehavior": "Enabled"
+              },
+              "Transitions": {
+                "NextAction": "end"
+              }
+            },
+            {
+              "Identifier": "locked",
+              "Type": "MessageParticipant",
+              "Parameters": {
+                "Text": "We could not verify your identity. Too many incorrect attempts."
+              },
+              "Transitions": {
+                "NextAction": "setUnauth",
+                "Errors": [
+                  {
+                    "NextAction": "setUnauth",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "notFound",
+              "Type": "MessageParticipant",
+              "Parameters": {
+                "Text": "We could not find an account with an email address linked to this phone number."
+              },
+              "Transitions": {
+                "NextAction": "setUnauth",
+                "Errors": [
+                  {
+                    "NextAction": "setUnauth",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "tooMany",
+              "Type": "MessageParticipant",
+              "Parameters": {
+                "Text": "We have sent too many codes recently. Please try again later."
+              },
+              "Transitions": {
+                "NextAction": "setUnauth",
+                "Errors": [
+                  {
+                    "NextAction": "setUnauth",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "sysError",
+              "Type": "MessageParticipant",
+              "Parameters": {
+                "Text": "Sorry, we are having trouble verifying you right now."
+              },
+              "Transitions": {
+                "NextAction": "setUnauth",
+                "Errors": [
+                  {
+                    "NextAction": "setUnauth",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Identifier": "end",
+              "Type": "DisconnectParticipant",
+              "Parameters": {},
+              "Transitions": {}
+            }
+          ]
+        }
+
+Outputs:
+  ContactFlowArn: {Value: !Ref OtpContactFlow}
+  GenerateOtpFunctionArn: {Value: !GetAtt GenerateOtpFunction.Arn}
+  VerifyOtpFunctionArn: {Value: !GetAtt VerifyOtpFunction.Arn}
+  OtpTableName: {Value: !Ref OtpTable}
