@@ -147,298 +147,413 @@ Resources:
       Content: !Sub |
         {
           "Version": "2019-10-30",
-          "StartAction": "logOn",
+          "StartAction": "41a4997d-79fc-4949-a315-22cfaf10b528",
           "Metadata": {
             "entryPointPosition": {
-              "x": 20,
-              "y": 20
+              "x": 105.6,
+              "y": 46.4
             },
             "ActionMetadata": {
-              "logOn": {
+              "b5124d78-429b-44e9-87e3-4b235d9b0ebd": {
                 "position": {
-                  "x": 40,
-                  "y": 40
+                  "x": 766.4,
+                  "y": 508
                 }
               },
-              "welcome": {
+              "5dec3edc-0bb9-4d09-b378-8f7c783fd550": {
                 "position": {
-                  "x": 300,
-                  "y": 40
+                  "x": 1026.4,
+                  "y": 508
+                },
+                "dynamicParams": []
+              },
+              "840e9ea8-5db1-4361-b5c7-64070c391ce1": {
+                "position": {
+                  "x": 1286.4,
+                  "y": 508
                 }
               },
-              "logOff": {
+              "682edf95-16d7-4e38-a104-47b13675b9f2": {
                 "position": {
-                  "x": 560,
-                  "y": 40
+                  "x": 1546.4,
+                  "y": 508
                 }
               },
-              "genOtp": {
+              "9109dfe6-e794-4352-863b-e15f712b5218": {
                 "position": {
-                  "x": 820,
-                  "y": 40
+                  "x": 1026.4,
+                  "y": 728
                 }
               },
-              "chkSent": {
+              "41a4997d-79fc-4949-a315-22cfaf10b528": {
                 "position": {
-                  "x": 1080,
-                  "y": 40
+                  "x": 246.4,
+                  "y": 68
                 }
               },
-              "saySent": {
+              "e406053f-bf8c-44b1-9389-5db7bc9a48d5": {
                 "position": {
-                  "x": 1340,
-                  "y": 40
+                  "x": 464.8,
+                  "y": 55.2
                 }
               },
-              "getCode": {
+              "cb303571-d177-4645-be39-27707b6dc4dc": {
                 "position": {
-                  "x": 40,
-                  "y": 260
+                  "x": 766.4,
+                  "y": 68
                 }
               },
-              "timeout": {
+              "64074ee3-1de1-4f6b-95c5-01e2a9ed9c05": {
                 "position": {
-                  "x": 300,
-                  "y": 260
+                  "x": 506.4,
+                  "y": 288
                 }
               },
-              "verOtp": {
+              "070827b1-21b0-4abb-86ad-0355b658cff5": {
                 "position": {
-                  "x": 560,
-                  "y": 260
+                  "x": 766.4,
+                  "y": 288
+                },
+                "parameters": {
+                  "LambdaFunctionARN": {
+                    "displayName": "${VerifyOtpFunction.Arn}"
+                  }
+                },
+                "dynamicMetadata": {
+                  "otp": false
                 }
               },
-              "chkValid": {
+              "c3497b5a-d9a4-41c0-8022-0a37e1ee839c": {
                 "position": {
-                  "x": 820,
-                  "y": 260
+                  "x": 1932,
+                  "y": 291.2
                 }
               },
-              "sayInvalid": {
+              "5093ed78-e31c-4759-9782-3cc7763adaed": {
                 "position": {
-                  "x": 1080,
-                  "y": 260
+                  "x": 246.4,
+                  "y": 288
+                },
+                "conditionMetadata": [],
+                "countryCodePrefix": "+1"
+              },
+              "31b8bb00-c6f6-4c99-9729-da54da72063a": {
+                "position": {
+                  "x": 1569.6,
+                  "y": 297.6
                 }
               },
-              "sayExpired": {
+              "18d3daa8-4331-4ee3-99e3-f140e0f1f9b3": {
                 "position": {
-                  "x": 1340,
-                  "y": 260
+                  "x": 246.4,
+                  "y": 728
                 }
               },
-              "setAuth": {
+              "d21aad01-1e75-423c-8838-d12b2babb70f": {
                 "position": {
-                  "x": 40,
-                  "y": 480
+                  "x": 506.4,
+                  "y": 728
                 }
               },
-              "logOn2": {
+              "ce94c73e-46c7-42e3-8a57-2e15bcb22ced": {
                 "position": {
-                  "x": 300,
-                  "y": 480
+                  "x": 1546.4,
+                  "y": 68
                 }
               },
-              "sayOk": {
+              "4e682135-e9e2-4f73-9c2a-e9b30e27f563": {
                 "position": {
-                  "x": 560,
-                  "y": 480
+                  "x": 766.4,
+                  "y": 728
                 }
               },
-              "setUnauth": {
+              "740845e4-2a2c-4aab-9dd0-7d226bf579cc": {
                 "position": {
-                  "x": 820,
-                  "y": 480
+                  "x": 1026.4,
+                  "y": 68
+                },
+                "parameters": {
+                  "LambdaFunctionARN": {
+                    "displayName": "${GenerateOtpFunction.Arn}"
+                  }
+                },
+                "dynamicMetadata": {
+                  "phone": false
                 }
               },
-              "logOn3": {
+              "5c153593-c1a1-4b9e-b2ed-49585654a117": {
                 "position": {
-                  "x": 1080,
-                  "y": 480
+                  "x": 1303.2,
+                  "y": -209.6
+                },
+                "conditionMetadata": [
+                  {
+                    "id": "896750be-e14d-4494-8af8-93d936037a08",
+                    "operator": {
+                      "name": "Equals",
+                      "value": "Equals",
+                      "shortDisplay": "="
+                    },
+                    "value": "SENT"
+                  },
+                  {
+                    "id": "55d487a5-b9ca-4ab9-bfae-73fc3b98599f",
+                    "operator": {
+                      "name": "Equals",
+                      "value": "Equals",
+                      "shortDisplay": "="
+                    },
+                    "value": "NOT_FOUND"
+                  },
+                  {
+                    "id": "02d2915f-885d-4385-b890-193232516640",
+                    "operator": {
+                      "name": "Equals",
+                      "value": "Equals",
+                      "shortDisplay": "="
+                    },
+                    "value": "MULTIPLE_FOUND"
+                  },
+                  {
+                    "id": "62e1d600-8785-4f39-b6af-68562e499a51",
+                    "operator": {
+                      "name": "Equals",
+                      "value": "Equals",
+                      "shortDisplay": "="
+                    },
+                    "value": "NO_EMAIL"
+                  },
+                  {
+                    "id": "0a9ef7a0-d467-4384-ac13-e3cca7c03987",
+                    "operator": {
+                      "name": "Equals",
+                      "value": "Equals",
+                      "shortDisplay": "="
+                    },
+                    "value": "RATE_LIMITED"
+                  },
+                  {
+                    "id": "fd449583-f081-4f9b-9870-a7dda846472d",
+                    "operator": {
+                      "name": "Equals",
+                      "value": "Equals",
+                      "shortDisplay": "="
+                    },
+                    "value": "RESEND_LIMIT"
+                  }
+                ]
+              },
+              "218bd0da-da08-4704-8107-b229a60a6f5e": {
+                "position": {
+                  "x": 506.4,
+                  "y": 508
                 }
               },
-              "locked": {
+              "58087835-3479-472f-9716-0d7df45dd4c1": {
                 "position": {
-                  "x": 1340,
-                  "y": 480
-                }
+                  "x": 1026.4,
+                  "y": 288
+                },
+                "conditionMetadata": [
+                  {
+                    "id": "308446cb-1be6-4b48-9893-3a6828eeaebe",
+                    "operator": {
+                      "name": "Equals",
+                      "value": "Equals",
+                      "shortDisplay": "="
+                    },
+                    "value": "VALID"
+                  },
+                  {
+                    "id": "ba50a075-9f9d-46f7-8d7a-7c429edb0e6b",
+                    "operator": {
+                      "name": "Equals",
+                      "value": "Equals",
+                      "shortDisplay": "="
+                    },
+                    "value": "INVALID"
+                  },
+                  {
+                    "id": "074a5f5c-b121-4801-95b8-9a9457f76552",
+                    "operator": {
+                      "name": "Equals",
+                      "value": "Equals",
+                      "shortDisplay": "="
+                    },
+                    "value": "EXPIRED"
+                  }
+                ]
               },
-              "notFound": {
+              "1ce8307a-1f1f-4ebe-aa71-337aeac021d0": {
                 "position": {
-                  "x": 40,
-                  "y": 700
-                }
-              },
-              "tooMany": {
-                "position": {
-                  "x": 300,
-                  "y": 700
-                }
-              },
-              "sysError": {
-                "position": {
-                  "x": 560,
-                  "y": 700
-                }
-              },
-              "end": {
-                "position": {
-                  "x": 820,
-                  "y": 700
-                }
+                  "x": 246.4,
+                  "y": 508
+                },
+                "dynamicParams": []
               }
-            }
+            },
+            "Annotations": []
           },
           "Actions": [
             {
-              "Identifier": "logOn",
-              "Type": "UpdateFlowLoggingBehavior",
               "Parameters": {
-                "FlowLoggingBehavior": "Enabled"
+                "Text": "Thank you. You have been successfully verified."
               },
-              "Transitions": {
-                "NextAction": "welcome"
-              }
-            },
-            {
-              "Identifier": "welcome",
+              "Identifier": "b5124d78-429b-44e9-87e3-4b235d9b0ebd",
               "Type": "MessageParticipant",
-              "Parameters": {
-                "Text": "Welcome to ${BrandName}. Please wait while we look up your account."
-              },
               "Transitions": {
-                "NextAction": "logOff",
+                "NextAction": "9109dfe6-e794-4352-863b-e15f712b5218",
                 "Errors": [
                   {
-                    "NextAction": "logOff",
+                    "NextAction": "9109dfe6-e794-4352-863b-e15f712b5218",
                     "ErrorType": "NoMatchingError"
                   }
                 ]
               }
             },
             {
-              "Identifier": "logOff",
-              "Type": "UpdateFlowLoggingBehavior",
               "Parameters": {
-                "FlowLoggingBehavior": "Disabled"
+                "TargetContact": "Current",
+                "Attributes": {
+                  "authenticated": "false"
+                }
               },
+              "Identifier": "5dec3edc-0bb9-4d09-b378-8f7c783fd550",
+              "Type": "UpdateContactAttributes",
               "Transitions": {
-                "NextAction": "genOtp"
+                "NextAction": "840e9ea8-5db1-4361-b5c7-64070c391ce1",
+                "Errors": [
+                  {
+                    "NextAction": "840e9ea8-5db1-4361-b5c7-64070c391ce1",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
               }
             },
             {
-              "Identifier": "genOtp",
-              "Type": "InvokeLambdaFunction",
               "Parameters": {
-                "LambdaFunctionARN": "${GenerateOtpFunction.Arn}",
+                "FlowLoggingBehavior": "Enabled"
+              },
+              "Identifier": "840e9ea8-5db1-4361-b5c7-64070c391ce1",
+              "Type": "UpdateFlowLoggingBehavior",
+              "Transitions": {
+                "NextAction": "9109dfe6-e794-4352-863b-e15f712b5218"
+              }
+            },
+            {
+              "Parameters": {
+                "Text": "We could not verify your identity. Too many incorrect attempts."
+              },
+              "Identifier": "682edf95-16d7-4e38-a104-47b13675b9f2",
+              "Type": "MessageParticipant",
+              "Transitions": {
+                "NextAction": "5dec3edc-0bb9-4d09-b378-8f7c783fd550",
+                "Errors": [
+                  {
+                    "NextAction": "5dec3edc-0bb9-4d09-b378-8f7c783fd550",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Parameters": {},
+              "Identifier": "9109dfe6-e794-4352-863b-e15f712b5218",
+              "Type": "DisconnectParticipant",
+              "Transitions": {}
+            },
+            {
+              "Parameters": {
+                "FlowLoggingBehavior": "Enabled"
+              },
+              "Identifier": "41a4997d-79fc-4949-a315-22cfaf10b528",
+              "Type": "UpdateFlowLoggingBehavior",
+              "Transitions": {
+                "NextAction": "e406053f-bf8c-44b1-9389-5db7bc9a48d5"
+              }
+            },
+            {
+              "Parameters": {
+                "Text": "Welcome to ${BrandName}. Please wait while we look up your account."
+              },
+              "Identifier": "e406053f-bf8c-44b1-9389-5db7bc9a48d5",
+              "Type": "MessageParticipant",
+              "Transitions": {
+                "NextAction": "cb303571-d177-4645-be39-27707b6dc4dc",
+                "Errors": [
+                  {
+                    "NextAction": "cb303571-d177-4645-be39-27707b6dc4dc",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Parameters": {
+                "FlowLoggingBehavior": "Disabled"
+              },
+              "Identifier": "cb303571-d177-4645-be39-27707b6dc4dc",
+              "Type": "UpdateFlowLoggingBehavior",
+              "Transitions": {
+                "NextAction": "740845e4-2a2c-4aab-9dd0-7d226bf579cc"
+              }
+            },
+            {
+              "Parameters": {
+                "Text": "We did not receive your code."
+              },
+              "Identifier": "64074ee3-1de1-4f6b-95c5-01e2a9ed9c05",
+              "Type": "MessageParticipant",
+              "Transitions": {
+                "NextAction": "070827b1-21b0-4abb-86ad-0355b658cff5",
+                "Errors": [
+                  {
+                    "NextAction": "070827b1-21b0-4abb-86ad-0355b658cff5",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Parameters": {
+                "LambdaFunctionARN": "${VerifyOtpFunction.Arn}",
                 "InvocationTimeLimitSeconds": "8",
                 "LambdaInvocationAttributes": {
-                  "phone": "$.CustomerEndpoint.Address"
+                  "otp": "$.StoredCustomerInput"
                 },
                 "ResponseValidation": {
                   "ResponseType": "STRING_MAP"
                 }
               },
+              "Identifier": "070827b1-21b0-4abb-86ad-0355b658cff5",
+              "Type": "InvokeLambdaFunction",
               "Transitions": {
-                "NextAction": "chkSent",
+                "NextAction": "58087835-3479-472f-9716-0d7df45dd4c1",
                 "Errors": [
                   {
-                    "NextAction": "sysError",
+                    "NextAction": "4e682135-e9e2-4f73-9c2a-e9b30e27f563",
                     "ErrorType": "NoMatchingError"
                   }
                 ]
               }
             },
             {
-              "Identifier": "chkSent",
-              "Type": "Compare",
               "Parameters": {
-                "ComparisonValue": "$.External.status"
+                "Text": "That code has expired. We are sending you a new one."
               },
-              "Transitions": {
-                "NextAction": "sysError",
-                "Conditions": [
-                  {
-                    "NextAction": "saySent",
-                    "Condition": {
-                      "Operator": "Equals",
-                      "Operands": [
-                        "SENT"
-                      ]
-                    }
-                  },
-                  {
-                    "NextAction": "notFound",
-                    "Condition": {
-                      "Operator": "Equals",
-                      "Operands": [
-                        "NOT_FOUND"
-                      ]
-                    }
-                  },
-                  {
-                    "NextAction": "notFound",
-                    "Condition": {
-                      "Operator": "Equals",
-                      "Operands": [
-                        "MULTIPLE_FOUND"
-                      ]
-                    }
-                  },
-                  {
-                    "NextAction": "notFound",
-                    "Condition": {
-                      "Operator": "Equals",
-                      "Operands": [
-                        "NO_EMAIL"
-                      ]
-                    }
-                  },
-                  {
-                    "NextAction": "tooMany",
-                    "Condition": {
-                      "Operator": "Equals",
-                      "Operands": [
-                        "RATE_LIMITED"
-                      ]
-                    }
-                  },
-                  {
-                    "NextAction": "tooMany",
-                    "Condition": {
-                      "Operator": "Equals",
-                      "Operands": [
-                        "RESEND_LIMIT"
-                      ]
-                    }
-                  }
-                ],
-                "Errors": [
-                  {
-                    "NextAction": "sysError",
-                    "ErrorType": "NoMatchingCondition"
-                  }
-                ]
-              }
-            },
-            {
-              "Identifier": "saySent",
+              "Identifier": "c3497b5a-d9a4-41c0-8022-0a37e1ee839c",
               "Type": "MessageParticipant",
-              "Parameters": {
-                "Text": "Hello $.External.firstName. For your security, we have sent a 6 digit verification code to your registered email address at $.External.emailDomain. The code is valid for $.External.expiresInMinutes minutes."
-              },
               "Transitions": {
-                "NextAction": "getCode",
+                "NextAction": "740845e4-2a2c-4aab-9dd0-7d226bf579cc",
                 "Errors": [
                   {
-                    "NextAction": "getCode",
+                    "NextAction": "740845e4-2a2c-4aab-9dd0-7d226bf579cc",
                     "ErrorType": "NoMatchingError"
                   }
                 ]
               }
             },
             {
-              "Identifier": "getCode",
-              "Type": "GetParticipantInput",
               "Parameters": {
                 "Text": "Please enter the 6 digit code using your phone keypad.",
                 "StoreInput": "True",
@@ -453,70 +568,214 @@ Resources:
                   "DisableCancelKey": "True"
                 }
               },
+              "Identifier": "5093ed78-e31c-4759-9782-3cc7763adaed",
+              "Type": "GetParticipantInput",
               "Transitions": {
-                "NextAction": "verOtp",
+                "NextAction": "070827b1-21b0-4abb-86ad-0355b658cff5",
                 "Errors": [
                   {
-                    "NextAction": "timeout",
-                    "ErrorType": "InputTimeLimitExceeded"
-                  },
-                  {
-                    "NextAction": "timeout",
+                    "NextAction": "64074ee3-1de1-4f6b-95c5-01e2a9ed9c05",
                     "ErrorType": "NoMatchingError"
                   }
                 ]
               }
             },
             {
-              "Identifier": "timeout",
-              "Type": "MessageParticipant",
               "Parameters": {
-                "Text": "We did not receive your code."
+                "Text": "That code did not match. You have $.External.attemptsLeft attempts left."
               },
+              "Identifier": "31b8bb00-c6f6-4c99-9729-da54da72063a",
+              "Type": "MessageParticipant",
               "Transitions": {
-                "NextAction": "verOtp",
+                "NextAction": "5093ed78-e31c-4759-9782-3cc7763adaed",
                 "Errors": [
                   {
-                    "NextAction": "verOtp",
+                    "NextAction": "5093ed78-e31c-4759-9782-3cc7763adaed",
                     "ErrorType": "NoMatchingError"
                   }
                 ]
               }
             },
             {
-              "Identifier": "verOtp",
-              "Type": "InvokeLambdaFunction",
               "Parameters": {
-                "LambdaFunctionARN": "${VerifyOtpFunction.Arn}",
+                "Text": "We could not find an account with an email address linked to this phone number."
+              },
+              "Identifier": "18d3daa8-4331-4ee3-99e3-f140e0f1f9b3",
+              "Type": "MessageParticipant",
+              "Transitions": {
+                "NextAction": "5dec3edc-0bb9-4d09-b378-8f7c783fd550",
+                "Errors": [
+                  {
+                    "NextAction": "5dec3edc-0bb9-4d09-b378-8f7c783fd550",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Parameters": {
+                "Text": "We have sent too many codes recently. Please try again later."
+              },
+              "Identifier": "d21aad01-1e75-423c-8838-d12b2babb70f",
+              "Type": "MessageParticipant",
+              "Transitions": {
+                "NextAction": "5dec3edc-0bb9-4d09-b378-8f7c783fd550",
+                "Errors": [
+                  {
+                    "NextAction": "5dec3edc-0bb9-4d09-b378-8f7c783fd550",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Parameters": {
+                "Text": "Hello $.External.firstName. For your security, we have sent a 6 digit verification code to your registered email address at $.External.emailDomain. The code is valid for $.External.expiresInMinutes minutes."
+              },
+              "Identifier": "ce94c73e-46c7-42e3-8a57-2e15bcb22ced",
+              "Type": "MessageParticipant",
+              "Transitions": {
+                "NextAction": "5093ed78-e31c-4759-9782-3cc7763adaed",
+                "Errors": [
+                  {
+                    "NextAction": "5093ed78-e31c-4759-9782-3cc7763adaed",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Parameters": {
+                "Text": "Sorry, we are having trouble verifying you right now."
+              },
+              "Identifier": "4e682135-e9e2-4f73-9c2a-e9b30e27f563",
+              "Type": "MessageParticipant",
+              "Transitions": {
+                "NextAction": "5dec3edc-0bb9-4d09-b378-8f7c783fd550",
+                "Errors": [
+                  {
+                    "NextAction": "5dec3edc-0bb9-4d09-b378-8f7c783fd550",
+                    "ErrorType": "NoMatchingError"
+                  }
+                ]
+              }
+            },
+            {
+              "Parameters": {
+                "LambdaFunctionARN": "${GenerateOtpFunction.Arn}",
                 "InvocationTimeLimitSeconds": "8",
                 "LambdaInvocationAttributes": {
-                  "otp": "$.StoredCustomerInput"
+                  "phone": "$.CustomerEndpoint.Address"
                 },
                 "ResponseValidation": {
                   "ResponseType": "STRING_MAP"
                 }
               },
+              "Identifier": "740845e4-2a2c-4aab-9dd0-7d226bf579cc",
+              "Type": "InvokeLambdaFunction",
               "Transitions": {
-                "NextAction": "chkValid",
+                "NextAction": "5c153593-c1a1-4b9e-b2ed-49585654a117",
                 "Errors": [
                   {
-                    "NextAction": "sysError",
+                    "NextAction": "4e682135-e9e2-4f73-9c2a-e9b30e27f563",
                     "ErrorType": "NoMatchingError"
                   }
                 ]
               }
             },
             {
-              "Identifier": "chkValid",
-              "Type": "Compare",
               "Parameters": {
                 "ComparisonValue": "$.External.status"
               },
+              "Identifier": "5c153593-c1a1-4b9e-b2ed-49585654a117",
+              "Type": "Compare",
               "Transitions": {
-                "NextAction": "locked",
+                "NextAction": "4e682135-e9e2-4f73-9c2a-e9b30e27f563",
                 "Conditions": [
                   {
-                    "NextAction": "setAuth",
+                    "NextAction": "ce94c73e-46c7-42e3-8a57-2e15bcb22ced",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "SENT"
+                      ]
+                    }
+                  },
+                  {
+                    "NextAction": "18d3daa8-4331-4ee3-99e3-f140e0f1f9b3",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "NOT_FOUND"
+                      ]
+                    }
+                  },
+                  {
+                    "NextAction": "18d3daa8-4331-4ee3-99e3-f140e0f1f9b3",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "MULTIPLE_FOUND"
+                      ]
+                    }
+                  },
+                  {
+                    "NextAction": "18d3daa8-4331-4ee3-99e3-f140e0f1f9b3",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "NO_EMAIL"
+                      ]
+                    }
+                  },
+                  {
+                    "NextAction": "d21aad01-1e75-423c-8838-d12b2babb70f",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "RATE_LIMITED"
+                      ]
+                    }
+                  },
+                  {
+                    "NextAction": "d21aad01-1e75-423c-8838-d12b2babb70f",
+                    "Condition": {
+                      "Operator": "Equals",
+                      "Operands": [
+                        "RESEND_LIMIT"
+                      ]
+                    }
+                  }
+                ],
+                "Errors": [
+                  {
+                    "NextAction": "4e682135-e9e2-4f73-9c2a-e9b30e27f563",
+                    "ErrorType": "NoMatchingCondition"
+                  }
+                ]
+              }
+            },
+            {
+              "Parameters": {
+                "FlowLoggingBehavior": "Enabled"
+              },
+              "Identifier": "218bd0da-da08-4704-8107-b229a60a6f5e",
+              "Type": "UpdateFlowLoggingBehavior",
+              "Transitions": {
+                "NextAction": "b5124d78-429b-44e9-87e3-4b235d9b0ebd"
+              }
+            },
+            {
+              "Parameters": {
+                "ComparisonValue": "$.External.status"
+              },
+              "Identifier": "58087835-3479-472f-9716-0d7df45dd4c1",
+              "Type": "Compare",
+              "Transitions": {
+                "NextAction": "682edf95-16d7-4e38-a104-47b13675b9f2",
+                "Conditions": [
+                  {
+                    "NextAction": "1ce8307a-1f1f-4ebe-aa71-337aeac021d0",
                     "Condition": {
                       "Operator": "Equals",
                       "Operands": [
@@ -525,7 +784,7 @@ Resources:
                     }
                   },
                   {
-                    "NextAction": "sayInvalid",
+                    "NextAction": "31b8bb00-c6f6-4c99-9729-da54da72063a",
                     "Condition": {
                       "Operator": "Equals",
                       "Operands": [
@@ -534,7 +793,7 @@ Resources:
                     }
                   },
                   {
-                    "NextAction": "sayExpired",
+                    "NextAction": "c3497b5a-d9a4-41c0-8022-0a37e1ee839c",
                     "Condition": {
                       "Operator": "Equals",
                       "Operands": [
@@ -545,47 +804,13 @@ Resources:
                 ],
                 "Errors": [
                   {
-                    "NextAction": "locked",
+                    "NextAction": "682edf95-16d7-4e38-a104-47b13675b9f2",
                     "ErrorType": "NoMatchingCondition"
                   }
                 ]
               }
             },
             {
-              "Identifier": "sayInvalid",
-              "Type": "MessageParticipant",
-              "Parameters": {
-                "Text": "That code did not match. You have $.External.attemptsLeft attempts left."
-              },
-              "Transitions": {
-                "NextAction": "getCode",
-                "Errors": [
-                  {
-                    "NextAction": "getCode",
-                    "ErrorType": "NoMatchingError"
-                  }
-                ]
-              }
-            },
-            {
-              "Identifier": "sayExpired",
-              "Type": "MessageParticipant",
-              "Parameters": {
-                "Text": "That code has expired. We are sending you a new one."
-              },
-              "Transitions": {
-                "NextAction": "genOtp",
-                "Errors": [
-                  {
-                    "NextAction": "genOtp",
-                    "ErrorType": "NoMatchingError"
-                  }
-                ]
-              }
-            },
-            {
-              "Identifier": "setAuth",
-              "Type": "UpdateContactAttributes",
               "Parameters": {
                 "TargetContact": "Current",
                 "Attributes": {
@@ -594,140 +819,17 @@ Resources:
                   "profileId": "$.External.profileId"
                 }
               },
-              "Transitions": {
-                "NextAction": "logOn2",
-                "Errors": [
-                  {
-                    "NextAction": "logOn2",
-                    "ErrorType": "NoMatchingError"
-                  }
-                ]
-              }
-            },
-            {
-              "Identifier": "logOn2",
-              "Type": "UpdateFlowLoggingBehavior",
-              "Parameters": {
-                "FlowLoggingBehavior": "Enabled"
-              },
-              "Transitions": {
-                "NextAction": "sayOk"
-              }
-            },
-            {
-              "Identifier": "sayOk",
-              "Type": "MessageParticipant",
-              "Parameters": {
-                "Text": "Thank you. You have been successfully verified."
-              },
-              "Transitions": {
-                "NextAction": "end",
-                "Errors": [
-                  {
-                    "NextAction": "end",
-                    "ErrorType": "NoMatchingError"
-                  }
-                ]
-              }
-            },
-            {
-              "Identifier": "setUnauth",
+              "Identifier": "1ce8307a-1f1f-4ebe-aa71-337aeac021d0",
               "Type": "UpdateContactAttributes",
-              "Parameters": {
-                "TargetContact": "Current",
-                "Attributes": {
-                  "authenticated": "false"
-                }
-              },
               "Transitions": {
-                "NextAction": "logOn3",
+                "NextAction": "218bd0da-da08-4704-8107-b229a60a6f5e",
                 "Errors": [
                   {
-                    "NextAction": "logOn3",
+                    "NextAction": "218bd0da-da08-4704-8107-b229a60a6f5e",
                     "ErrorType": "NoMatchingError"
                   }
                 ]
               }
-            },
-            {
-              "Identifier": "logOn3",
-              "Type": "UpdateFlowLoggingBehavior",
-              "Parameters": {
-                "FlowLoggingBehavior": "Enabled"
-              },
-              "Transitions": {
-                "NextAction": "end"
-              }
-            },
-            {
-              "Identifier": "locked",
-              "Type": "MessageParticipant",
-              "Parameters": {
-                "Text": "We could not verify your identity. Too many incorrect attempts."
-              },
-              "Transitions": {
-                "NextAction": "setUnauth",
-                "Errors": [
-                  {
-                    "NextAction": "setUnauth",
-                    "ErrorType": "NoMatchingError"
-                  }
-                ]
-              }
-            },
-            {
-              "Identifier": "notFound",
-              "Type": "MessageParticipant",
-              "Parameters": {
-                "Text": "We could not find an account with an email address linked to this phone number."
-              },
-              "Transitions": {
-                "NextAction": "setUnauth",
-                "Errors": [
-                  {
-                    "NextAction": "setUnauth",
-                    "ErrorType": "NoMatchingError"
-                  }
-                ]
-              }
-            },
-            {
-              "Identifier": "tooMany",
-              "Type": "MessageParticipant",
-              "Parameters": {
-                "Text": "We have sent too many codes recently. Please try again later."
-              },
-              "Transitions": {
-                "NextAction": "setUnauth",
-                "Errors": [
-                  {
-                    "NextAction": "setUnauth",
-                    "ErrorType": "NoMatchingError"
-                  }
-                ]
-              }
-            },
-            {
-              "Identifier": "sysError",
-              "Type": "MessageParticipant",
-              "Parameters": {
-                "Text": "Sorry, we are having trouble verifying you right now."
-              },
-              "Transitions": {
-                "NextAction": "setUnauth",
-                "Errors": [
-                  {
-                    "NextAction": "setUnauth",
-                    "ErrorType": "NoMatchingError"
-                  }
-                ]
-              }
-            },
-            {
-              "Identifier": "end",
-              "Type": "DisconnectParticipant",
-              "Parameters": {},
-              "Transitions": {}
             }
           ]
         }
