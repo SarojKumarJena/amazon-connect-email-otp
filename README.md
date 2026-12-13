@@ -4,6 +4,8 @@
 
 Verify inbound callers with a one-time code sent to the email on their Amazon Connect Customer Profile. Built only on AWS services: no Twilio or other third-party OTP provider.
 
+<img width="1279" height="493" alt="image" src="https://github.com/user-attachments/assets/2a783912-333d-460b-8e6a-5aecb7eb6adc" />
+
 ```
 Caller ──▶ Amazon Connect ──▶ GenerateOtp ──▶ Customer Profiles (lookup by caller number)
                 │                 ├──▶ DynamoDB (OTP hash, counters)
