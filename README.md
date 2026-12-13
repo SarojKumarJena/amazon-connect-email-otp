@@ -13,7 +13,13 @@ Caller ──▶ Amazon Connect ──▶ GenerateOtp ──▶ Customer Profile
                 └──(keyed code)─▶ VerifyOtp ──▶ DynamoDB + Secrets Manager (HMAC key)
 ```
 
-One SAM stack deploys everything, including the contact flow. Open `docs/architecture.drawio` in [diagrams.net](https://app.diagrams.net) for the full diagram.
+One SAM stack deploys everything, including the contact flow.
+
+![Amazon Connect OTP architecture with Lambda, DynamoDB and SES](docs/architecture.png)
+
+![Call sequence](docs/call-sequence.png)
+
+An editable version is in `docs/architecture.drawio` ([diagrams.net](https://app.diagrams.net)).
 
 ## What the caller experiences
 
