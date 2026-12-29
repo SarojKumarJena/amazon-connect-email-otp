@@ -21,6 +21,12 @@ One SAM stack deploys everything, including the contact flow.
 
 An editable version is in `docs/architecture.drawio` ([diagrams.net](https://app.diagrams.net)).
 
+## AWS architecture
+
+Each AWS service in the solution, shown with its official icon. The numbers follow one call from start to finish.
+
+![AWS architecture with service icons](docs/aws-architecture.png)
+
 ## What the caller experiences
 
 1. Calls your number. The flow looks up their profile by caller ID.
